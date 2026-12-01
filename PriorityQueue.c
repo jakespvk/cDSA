@@ -122,6 +122,27 @@ u8 ArrayList_GetItemAt(ArrayList *al, usize idx)
     return ret_item;
 }
 
+u8 ArrayList_RemoveAt(ArrayList *al, usize idx)
+{
+    if (idx >= al->len)
+    {
+        return FAILURE;
+    }
+
+    u8 ret_item;
+    ret_item = al->items[idx];
+
+    // does this hit every index, even the last position?
+    for (usize i = idx; i < (al->len - 1); i++)
+    {
+        al->items[i] = al->items[i + 1];
+    }
+
+    al->len -= 1;
+
+    return ret_item;
+}
+
 typedef struct
 {
     usize limit;
@@ -188,6 +209,15 @@ u8 PriorityQueue_Peek(PriorityQueue *pq)
     return pq->items->items[0];
 }
 
+u8 PriorityQueue_Pop(Allocator *allocator, PriorityQueue *pq)
+{
+    u8 ret_item;
+    ret_item = PriorityQueue_Peek(pq);
+    ArrayList_RemoveAt(pq->items, 0);
+
+    return ret_item;
+}
+
 int main(void)
 {
     u8 *buf = VirtualAlloc(0, BUFFER_SIZE, MEM_COMMIT, PAGE_READWRITE);
@@ -234,7 +264,14 @@ int main(void)
     printf("Added 10 to pq\n");
     printf("Queue peek: %d\n", PriorityQueue_Peek(pq));
 
+    printf("PQ Pop: %d\n", PriorityQueue_Pop(&allocator, pq));
+    printf("PQ Pop: %d\n", PriorityQueue_Pop(&allocator, pq));
+
     printf("PQ len: %zu, PQ cap: %zu, PQ limit: %zu\n", pq->items->len, pq->items->capacity, pq->limit);
+
+    u8 result = ArrayList_RemoveAt(list, 0);
+    printf("Array item removed: %d\n", result);
+    printf("Array list len after removal: %zu\n", list->len);
 
     if (!VirtualFree(buf, 4096, MEM_RELEASE))
     {
